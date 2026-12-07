@@ -1,505 +1,397 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0b1120" />
-  <title>Personal JARVIS Assistant — Full Suite</title>
-  <link id="pwa-manifest" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Personal%20JARVIS%22%2C%22short_name%22%3A%22JARVIS%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b1120%22%2C%22theme_color%22%3A%22%230284c7%22%7D" />
+  <meta name="theme-color" content="#070d19" />
+  <title>J.A.R.V.I.S. — Personal Assistant</title>
   <style>
-    * { box-sizing: border-box; }
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0b1120;
-      color: #e2e8f0;
-      margin: 0;
-      padding: 14px;
-      display: flex;
-      justify-content: center;
+    :root {
+      --bg: #070d19;
+      --panel: #0e1729;
+      --panel-2: #132038;
+      --border: #1e3154;
+      --text: #eef4ff;
+      --muted: #93a7c7;
+      --accent: #00d2ff;
+      --accent-2: #10b981;
     }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #0f1f3d 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px;
+    }
+
     .app {
-      width: 100%;
-      max-width: 860px;
-      background: #111827;
-      border: 1px solid #1e293b;
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header {
+      background: var(--panel);
+      border: 1px solid var(--border);
       border-radius: 16px;
       padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
-    .header {
+
+    .title-row {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
+      gap: 10px;
       flex-wrap: wrap;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      letter-spacing: 0.5px;
+      color: var(--accent);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .badges {
+      display: flex;
       gap: 8px;
-      border-bottom: 1px solid #1e293b;
-      padding-bottom: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
     }
-    h1 { margin: 0; font-size: 1.3rem; color: #38bdf8; }
-    .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+
     .badge {
-      font-size: 0.76rem;
-      background: #0f2942;
-      color: #7dd3fc;
-      padding: 4px 10px;
+      font-size: 0.78rem;
+      padding: 5px 10px;
       border-radius: 999px;
-      border: 1px solid #1d4ed8;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
     }
+
     .badge.ok {
-      background: #062e26;
+      border-color: rgba(16, 185, 129, 0.5);
       color: #6ee7b7;
-      border-color: #059669;
     }
-    .grid {
-      display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 14px;
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
     }
-    @media (max-width: 740px) {
-      .grid { grid-template-columns: 1fr; }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
-    .panel {
-      background: #090d16;
-      border: 1px solid #1e293b;
+
+    .chat-box {
+      background: #050912;
+      border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px;
-    }
-    .panel h2 {
-      margin: 0 0 8px;
-      font-size: 0.95rem;
-      color: #93c5fd;
-    }
-    #log {
-      height: 300px;
+      height: 260px;
       overflow-y: auto;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      padding-right: 4px;
+      gap: 10px;
+      margin-bottom: 12px;
     }
+
     .msg {
-      padding: 8px 10px;
-      border-radius: 10px;
-      font-size: 0.9rem;
+      max-width: 85%;
+      padding: 10px 12px;
+      border-radius: 12px;
       line-height: 1.45;
+      font-size: 0.94rem;
       white-space: pre-line;
     }
-    .msg-user {
-      background: #172554;
-      color: #dbeafe;
-      align-self: flex-end;
-      max-width: 88%;
-    }
-    .msg-ai {
-      background: #0f172a;
-      border: 1px solid #1e293b;
-      color: #99f6e4;
+
+    .msg.bot {
       align-self: flex-start;
-      max-width: 95%;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
     }
-    .msg-perm {
-      background: #2a1805;
-      border: 1px solid #d97706;
-      color: #fde68a;
-      align-self: stretch;
+
+    .msg.user {
+      align-self: flex-end;
+      background: #0c4a6e;
+      border: 1px solid #0284c7;
     }
-    .perm-actions {
+
+    .quick-actions {
       display: flex;
-      gap: 8px;
-      margin-top: 8px;
       flex-wrap: wrap;
-    }
-    .controls {
-      display: flex;
       gap: 8px;
-      margin-top: 10px;
-      flex-wrap: wrap;
+      margin-bottom: 12px;
     }
-    input, textarea, select {
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid #334155;
-      background: #0f172a;
-      color: #f8fafc;
-      font-size: 0.92rem;
-      font-family: inherit;
-    }
-    .controls input { flex: 1; min-width: 150px; width: auto; }
+
     button {
+      font-family: inherit;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
       padding: 8px 12px;
-      border-radius: 8px;
-      border: none;
-      background: #0284c7;
-      color: #fff;
-      font-weight: 600;
-      cursor: pointer;
+      border-radius: 10px;
       font-size: 0.86rem;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
     }
-    button:hover { opacity: 0.92; }
-    button.mic { background: #0d9488; }
-    button.warn { background: #d97706; color: #111827; }
-    button.danger { background: #dc2626; }
-    button.ghost { background: #1e293b; color: #e2e8f0; }
-    .side-section { margin-bottom: 14px; }
-    .side-section:last-child { margin-bottom: 0; }
-    .list {
-      list-style: none;
-      padding: 0;
-      margin: 8px 0 0;
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #031321;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    button.voice {
+      background: var(--accent-2);
+      color: #041b12;
+      border-color: var(--accent-2);
+      font-weight: 700;
+    }
+
+    button.small {
+      padding: 5px 9px;
+      font-size: 0.78rem;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      background: #050912;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    .bottom-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .notes-list {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      max-height: 115px;
-      overflow-y: auto;
+      gap: 8px;
     }
-    .list li {
-      background: #0f172a;
-      border: 1px solid #1e293b;
-      border-radius: 8px;
-      padding: 6px 8px;
-      font-size: 0.84rem;
+
+    .note-item {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 6px;
+      justify-content: space-between;
+      gap: 10px;
+      background: #050912;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
     }
-    .del-btn {
-      padding: 2px 7px;
-      font-size: 0.74rem;
-      background: #334155;
+
+    .empty {
+      color: var(--muted);
+      font-size: 0.88rem;
     }
-    .quick-cmds {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-    }
-    .quick-cmds button {
-      font-size: 0.76rem;
-      padding: 5px 8px;
-      background: #1e293b;
-      color: #cbd5e1;
-    }
-    .row { display: flex; gap: 6px; align-items: center; }
   </style>
 </head>
 <body>
   <div class="app">
     <div class="header">
-      <h1>J.A.R.V.I.S. — Personal Assistant</h1>
+      <div class="title-row">
+        <h1>J.A.R.V.I.S. — Personal Assistant</h1>
+        <span class="badge ok" id="statusBadge">Active (Ready)</span>
+      </div>
+      <p class="subtitle">Give commands, run a timer, save notes, or talk by voice.</p>
       <div class="badges">
-        <span class="badge ok">अनुमति सिस्टम सक्रिय</span>
-        <span class="badge" id="notif-status">नोटिफिकेशन: डिफ़ॉल्ट</span>
+        <span class="badge" id="timerBadge">Timer: Off</span>
+        <span class="badge" id="voiceBadge">Voice: On</span>
       </div>
     </div>
 
-    <div class="grid">
-      <!-- बायाँ पैनल -->
-      <div class="panel">
-        <h2>बातचीत, वॉइस और कमांड्स</h2>
-        <div id="log"></div>
-
-        <div class="quick-cmds">
-          <button type="button" onclick="runCmd('समय बताओ')">समय</button>
-          <button type="button" onclick="runCmd('तारीख बताओ')">तारीख</button>
-          <button type="button" onclick="runCmd('10 सेकंड का टाइमर लगाओ')">10s टाइमर</button>
-          <button type="button" onclick="runCmd('नोट लिखो: ज़रूरी काम पूरा करना है')">नोट</button>
-          <button type="button" onclick="runCmd('रिमाइंडर: पानी पिएं')">रिमाइंडर</button>
-          <button type="button" onclick="runCmd('250 * 4 + 120')">गणित</button>
-          <button type="button" onclick="runCmd('WhatsApp ड्राफ्ट: नमस्ते, मैं व्यस्त हूँ, बाद में बात करते हैं')">ड्राफ्ट</button>
-          <button type="button" onclick="runCmd('WhatsApp खोलो')">WhatsApp</button>
-          <button type="button" onclick="requestNotifPermission()">अलर्ट अनुमति</button>
-        </div>
-
-        <div class="controls">
-          <input id="chat-input" type="text" placeholder="यहाँ लिखें या बोलें..." />
-          <button id="send-btn" type="button">भेजें</button>
-          <button id="mic-btn" class="mic" type="button">🎤 बोलें</button>
-          <button id="stop-tts-btn" class="ghost" type="button" title="बोलना रोकें">🔇</button>
-        </div>
+    <div class="card">
+      <div class="card-title">
+        <span>Chat, Voice & Commands</span>
+        <button class="small" onclick="clearChat()">Clear Chat</button>
       </div>
 
-      <!-- दायाँ पैनल -->
-      <div class="panel">
-        <div class="side-section">
-          <h2>📝 नोट्स</h2>
-          <div class="row">
-            <input id="note-input" type="text" placeholder="नया नोट लिखें..." />
-            <button type="button" onclick="addNoteFromBox()">सेव</button>
-          </div>
-          <ul id="notes-list" class="list"></ul>
-        </div>
+      <div class="chat-box" id="chatBox"></div>
 
-        <div class="side-section">
-          <h2>⏰ रिमाइंडर और टाइमर</h2>
-          <div class="row">
-            <input id="rem-input" type="text" placeholder="रिमाइंडर या '15s चाय'..." />
-            <button type="button" onclick="addReminderFromBox()">जोड़ें</button>
-          </div>
-          <ul id="reminders-list" class="list"></ul>
-        </div>
-
-        <div class="side-section">
-          <h2>✉️ ड्राफ्ट (अनुमति के बाद ही कार्रवाई)</h2>
-          <select id="draft-channel" style="margin-bottom:6px;">
-            <option value="WhatsApp">WhatsApp मैसेज</option>
-            <option value="Email">Email</option>
-            <option value="Social Post">Instagram / Facebook पोस्ट</option>
-          </select>
-          <textarea id="draft-text" rows="2" placeholder="ड्राफ्ट यहाँ दिखेगा या लिखें..."></textarea>
-          <div class="controls" style="margin-top:6px;">
-            <button class="warn" type="button" onclick="requestSendPermission()">अनुमति लेकर भेजें</button>
-            <button class="ghost" type="button" onclick="exportBackup()">बैकअप JSON</button>
-            <button class="danger" type="button" onclick="requestClearAll()">सब साफ़ करें</button>
-          </div>
-        </div>
+      <div class="quick-actions">
+        <button onclick="runCommand('time')">Time</button>
+        <button onclick="runCommand('date')">Date</button>
+        <button onclick="startTimer(10)">10s Timer</button>
+        <button onclick="promptNote()">Add Note</button>
+        <button onclick="promptReminder()">Reminder</button>
+        <button onclick="promptMath()">Math</button>
+        <button onclick="promptWhatsApp()">WhatsApp Draft</button>
       </div>
+
+      <form class="input-row" onsubmit="handleFormSubmit(event)">
+        <input type="text" id="commandInput" placeholder="Type here... (e.g. time, 25*4, note buy milk)" autocomplete="off" />
+        <button type="submit" class="primary">Send</button>
+      </form>
+
+      <div class="bottom-controls">
+        <button type="button" class="voice" id="micBtn" onclick="startVoiceInput()">Speak</button>
+        <button type="button" id="muteBtn" onclick="toggleSpeak()">Read Aloud: On</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Notes & Reminders</span>
+        <button class="small" onclick="clearNotes()">Clear All</button>
+      </div>
+      <div class="notes-list" id="notesList"></div>
     </div>
   </div>
 
   <script>
-    const KEYS = {
-      notes: "jarvis_full_notes_v1",
-      reminders: "jarvis_full_reminders_v1"
-    };
+    const chatBox = document.getElementById("chatBox");
+    const commandInput = document.getElementById("commandInput");
+    const notesList = document.getElementById("notesList");
+    const timerBadge = document.getElementById("timerBadge");
+    const voiceBadge = document.getElementById("voiceBadge");
+    const muteBtn = document.getElementById("muteBtn");
 
-    const logEl = document.getElementById("log");
-    const inputEl = document.getElementById("chat-input");
-    const sendBtn = document.getElementById("send-btn");
-    const micBtn = document.getElementById("mic-btn");
-    const stopTtsBtn = document.getElementById("stop-tts-btn");
-    const notesListEl = document.getElementById("notes-list");
-    const remindersListEl = document.getElementById("reminders-list");
-    const draftChannelEl = document.getElementById("draft-channel");
-    const draftTextEl = document.getElementById("draft-text");
-    const notifStatusEl = document.getElementById("notif-status");
+    let speakEnabled = true;
+    let timerInterval = null;
+    let notes = JSON.parse(localStorage.getItem("jarvis_notes_v1") || "[]");
 
-    let notes = JSON.parse(localStorage.getItem(KEYS.notes) || "[]");
-    let reminders = JSON.parse(localStorage.getItem(KEYS.reminders) || "[]");
-    let pendingAction = null;
-
-    function updateNotifBadge() {
-      if (!("Notification" in window)) {
-        notifStatusEl.textContent = "नोटिफिकेशन: अनुपलब्ध";
-        return;
-      }
-      notifStatusEl.textContent = `नोटिफिकेशन: ${Notification.permission}`;
-    }
-
-    function requestNotifPermission() {
-      if (!("Notification" in window)) {
-        respond("यह ब्राउज़र सिस्टम नोटिफिकेशन का समर्थन नहीं करता।");
-        return;
-      }
-      Notification.requestPermission().then((perm) => {
-        updateNotifBadge();
-        respond(`नोटिफिकेशन अनुमति स्थिति: ${perm}`);
-      });
-    }
-
-    function playBeep() {
+    function speak(text) {
+      if (!speakEnabled || !("speechSynthesis" in window)) return;
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.value = 880;
-        gain.gain.value = 0.12;
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        setTimeout(() => {
-          osc.stop();
-          ctx.close();
-        }, 450);
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "en-US";
+        window.speechSynthesis.speak(utter);
       } catch (_) {}
     }
 
-    function triggerAlert(title, body) {
-      playBeep();
-      respond(`🔔 ${title}: ${body}`);
-      if ("Notification" in window && Notification.permission === "granted") {
-        try { new Notification(title, { body }); } catch (_) {}
-      }
-    }
-
-    function saveState() {
-      localStorage.setItem(KEYS.notes, JSON.stringify(notes));
-      localStorage.setItem(KEYS.reminders, JSON.stringify(reminders));
-      renderLists();
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function renderLists() {
-      notesListEl.innerHTML = notes.length
-        ? notes.map((n, i) => `<li><span>${escapeHtml(n)}</span><button class="del-btn" onclick="deleteNote(${i})">✕</button></li>`).join("")
-        : `<li><span>कोई नोट नहीं है</span></li>`;
-
-      remindersListEl.innerHTML = reminders.length
-        ? reminders.map((r, i) => `<li><span>${escapeHtml(r)}</span><button class="del-btn" onclick="deleteReminder(${i})">✕</button></li>`).join("")
-        : `<li><span>कोई रिमाइंडर नहीं है</span></li>`;
-    }
-
-    function addNote(text) {
-      const clean = text.trim();
-      if (!clean) return;
-      notes.unshift(clean);
-      saveState();
-    }
-
-    function deleteNote(index) {
-      notes.splice(index, 1);
-      saveState();
-    }
-
-    function addNoteFromBox() {
-      const el = document.getElementById("note-input");
-      if (!el.value.trim()) return;
-      addNote(el.value);
-      el.value = "";
-      respond("नोट सेव कर दिया गया है।");
-    }
-
-    function addReminder(text) {
-      const clean = text.trim();
-      if (!clean) return;
-      reminders.unshift(clean);
-      saveState();
-    }
-
-    function deleteReminder(index) {
-      reminders.splice(index, 1);
-      saveState();
-    }
-
-    function startTimer(seconds, label) {
-      const secs = Math.max(1, Math.min(86400, Number(seconds) || 10));
-      const msg = label || "टाइमर पूरा हुआ!";
-      respond(`${secs} सेकंड का टाइमर शुरू कर दिया गया है (${msg})।`);
-      setTimeout(() => {
-        triggerAlert("टाइमर अलर्ट", msg);
-      }, secs * 1000);
-    }
-
-    function addReminderFromBox() {
-      const el = document.getElementById("rem-input");
-      const val = el.value.trim();
-      if (!val) return;
-      const secMatch = val.match(/^(\d+)\s*(s|sec|सेकंड)\s*(.*)$/i);
-      if (secMatch) {
-        startTimer(secMatch[1], secMatch[3] || "टाइमर समाप्त");
-      } else {
-        addReminder(val);
-        respond("रिमाइंडर जोड़ दिया गया है।");
-      }
-      el.value = "";
-    }
-
-    function addMsg(text, cls) {
+    function addMessage(text, sender = "bot", shouldSpeak = false) {
       const div = document.createElement("div");
-      div.className = `msg ${cls}`;
+      div.className = `msg ${sender}`;
       div.textContent = text;
-      logEl.appendChild(div);
-      logEl.scrollTop = logEl.scrollHeight;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      if (sender === "bot" && shouldSpeak) {
+        speak(text);
+      }
     }
 
-    function speak(text) {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = "hi-IN";
-      window.speechSynthesis.speak(utter);
+    function clearChat() {
+      chatBox.innerHTML = "";
+      addMessage("Chat cleared. What would you like to do next?", "bot", false);
     }
 
-    function respond(text) {
-      addMsg(`JARVIS: ${text}`, "msg-ai");
-      speak(text);
-    }
-
-    function askPermission(description, onApprove) {
-      if (pendingAction) {
-        respond("पहले से एक अनुमति लंबित है। कृपया 'हाँ' या 'नहीं' चुनें।");
+    function renderNotes() {
+      notesList.innerHTML = "";
+      if (!notes.length) {
+        notesList.innerHTML = '<p class="empty">No notes or reminders saved yet.</p>';
         return;
       }
-      pendingAction = onApprove;
-      const wrap = document.createElement("div");
-      wrap.className = "msg msg-perm";
-      wrap.innerHTML = `
-        <div><strong>⚠️ अनुमति आवश्यक:</strong> ${escapeHtml(description)}</div>
-        <div class="perm-actions">
-          <button type="button" onclick="resolvePermission(true)">हाँ, आगे बढ़ें</button>
-          <button type="button" class="danger" onclick="resolvePermission(false)">नहीं, रद्द करें</button>
-        </div>
-      `;
-      logEl.appendChild(wrap);
-      logEl.scrollTop = logEl.scrollHeight;
-      speak("इस काम के लिए आपकी अनुमति चाहिए।");
+      notes.forEach((item, index) => {
+        const row = document.createElement("div");
+        row.className = "note-item";
+
+        const span = document.createElement("span");
+        span.textContent = item;
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "small";
+        delBtn.textContent = "Delete";
+        delBtn.onclick = () => {
+          notes.splice(index, 1);
+          saveNotes();
+        };
+
+        row.appendChild(span);
+        row.appendChild(delBtn);
+        notesList.appendChild(row);
+      });
     }
 
-    function resolvePermission(approved) {
-      const action = pendingAction;
-      pendingAction = null;
-      if (!action) return;
-      if (approved) action();
-      else respond("ठीक है, काम रद्द कर दिया गया है।");
+    function saveNotes() {
+      localStorage.setItem("jarvis_notes_v1", JSON.stringify(notes));
+      renderNotes();
     }
 
-    function requestSendPermission() {
-      const channel = draftChannelEl.value;
-      const content = draftTextEl.value.trim();
-      if (!content) {
-        respond("पहले ड्राफ्ट बॉक्स में कुछ लिखें या तैयार करें।");
-        return;
-      }
-      askPermission(`${channel} पर यह सामग्री भेजें/प्रकाशित करें: "${content}"`, () => {
-        if (channel === "WhatsApp") {
-          window.open(`https://wa.me/?text=${encodeURIComponent(content)}`, "_blank");
-        } else if (channel === "Email") {
-          window.location.href = `mailto:?body=${encodeURIComponent(content)}`;
+    function addNoteItem(text) {
+      if (!text || !text.trim()) return;
+      notes.unshift(text.trim());
+      saveNotes();
+    }
+
+    function clearNotes() {
+      notes = [];
+      saveNotes();
+      addMessage("All notes have been cleared.", "bot", true);
+    }
+
+    function startTimer(seconds = 10) {
+      clearInterval(timerInterval);
+      let left = seconds;
+      timerBadge.textContent = `Timer: ${left}s`;
+      addMessage(`Started a ${seconds}-second timer.`, "bot", true);
+
+      timerInterval = setInterval(() => {
+        left -= 1;
+        if (left > 0) {
+          timerBadge.textContent = `Timer: ${left}s`;
+        } else {
+          clearInterval(timerInterval);
+          timerBadge.textContent = "Timer: Done!";
+          addMessage("Time's up! Your timer has finished.", "bot", true);
+          if ("Notification" in window && Notification.permission === "granted") {
+            new Notification("J.A.R.V.I.S.", { body: "Your timer has finished!" });
+          }
         }
-        respond(`${channel} कार्रवाई पूरी की गई।`);
-      });
+      }, 1000);
     }
 
-    function requestClearAll() {
-      askPermission("क्या आप सभी सेव किए गए नोट्स और रिमाइंडर हटाना चाहते हैं?", () => {
-        notes = [];
-        reminders = [];
-        saveState();
-        respond("सभी नोट्स और रिमाइंडर साफ़ कर दिए गए हैं।");
-      });
-    }
-
-    function exportBackup() {
-      const data = JSON.stringify({ notes, reminders, exportedAt: new Date().toISOString() }, null, 2);
-      const blob = new Blob([data], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "jarvis-backup.json";
-      a.click();
-      URL.revokeObjectURL(url);
-      respond("नोट्स और रिमाइंडर का JSON बैकअप डाउनलोड कर दिया गया है।");
-    }
-
-    function tryCalculate(expr) {
-      const cleaned = expr
-        .replace(/कैलकुलेट|गणित|हिसाब|बताओ|का मान|क्या है/gi, "")
-        .replace(/×/g, "*")
-        .replace(/÷/g, "/")
-        .trim();
-      if (!/^[0-9+\-*/().%\s]+$/.test(cleaned)) return null;
-      if (!/[0-9]/.test(cleaned) || !/[+\-*/%]/.test(cleaned)) return null;
+    function evaluateMathExpression(expr) {
+      const cleaned = expr.replace(/[^0-9+\-*/().%\s]/g, "").trim();
+      if (!cleaned) return null;
       try {
         const result = Function(`"use strict"; return (${cleaned});`)();
         if (typeof result === "number" && Number.isFinite(result)) {
@@ -509,92 +401,137 @@
       return null;
     }
 
-    function openAppOrSite(query) {
-      const q = query.toLowerCase();
-      const targets = [
-        { keys: ["whatsapp", "व्हाट्सएप"], name: "WhatsApp", url: "https://web.whatsapp.com/" },
-        { keys: ["instagram", "इंस्टाग्राम"], name: "Instagram", url: "https://www.instagram.com/" },
-        { keys: ["facebook", "फेसबुक"], name: "Facebook", url: "https://www.facebook.com/" },
-        { keys: ["youtube", "यूट्यूब"], name: "YouTube", url: "https://www.youtube.com/" },
-        { keys: ["gmail", "ईमेल"], name: "Gmail", url: "https://mail.google.com/" }
-      ];
-      const hit = targets.find((t) => t.keys.some((k) => q.includes(k)));
-      if (!hit) return null;
-
-      askPermission(`${hit.name} खोलें?`, () => {
-        window.open(hit.url, "_blank");
-        respond(`${hit.name} खोलने का प्रयास किया गया है।`);
-      });
-      return `अनुमति माँगी गई है: ${hit.name} खोलें?`;
+    function promptNote() {
+      const val = prompt("Enter a note:");
+      if (val && val.trim()) {
+        addNoteItem("Note: " + val.trim());
+        addMessage(`Saved note: "${val.trim()}"`, "bot", true);
+      }
     }
 
-    const handlers = [
-      {
-        match: (q) => ["हाँ", "हां", "yes", "मंज़ूर", "मंजूर"].includes(q),
-        run: () => {
-          if (pendingAction) { resolvePermission(true); return null; }
-          return "अभी कोई लंबित अनुमति नहीं है।";
-        }
-      },
-      {
-        match: (q) => ["नहीं", "ना", "no", "रद्द"].includes(q),
-        run: () => {
-          if (pendingAction) { resolvePermission(false); return null; }
-          return "कोई लंबित कार्य नहीं है।";
-        }
-      },
-      {
-        match: (q) => q.includes("समय") || q.includes("टाइम"),
-        run: () => `अभी समय ${new Date().toLocaleTimeString("hi-IN")} हुआ है।`
-      },
-      {
-        match: (q) => q.includes("तारीख") || q.includes("आज कौन सा दिन"),
-        run: () => `आज की तारीख ${new Date().toLocaleDateString("hi-IN", { dateStyle: "full" })} है।`
-      },
-      {
-        match: (q) => q.includes("टाइमर"),
-        run: (raw) => {
-          const m = raw.match(/(\d+)\s*(मिनट|minute|min|सेकंड|second|sec|s)?/i);
-          let secs = m ? Number(m[1]) : 10;
-          if (m && /मिनट|minute|min/i.test(m[2] || "")) secs *= 60;
-          startTimer(secs, raw);
-          return null;
-        }
-      },
-      {
-        match: (q) => q.includes("नोट लिखो") || q.includes("नोट सेव") || q.startsWith("नोट:"),
-        run: (raw) => {
-          const text = raw.replace(/^(नोट लिखो:|नोट लिखो|नोट सेव करो|नोट सेव|नोट:)/i, "").trim();
-          if (!text) return "कृपया नोट की सामग्री भी लिखें।";
-          addNote(text);
-          return `नोट सेव हो गया: "${text}"`;
-        }
-      },
-      {
-        match: (q) => q.includes("रिमाइंडर"),
-        run: (raw) => {
-          const text = raw.replace(/^(रिमाइंडर लगाओ:|रिमाइंडर लगाओ|रिमाइंडर:|रिमाइंडर)/i, "").trim();
-          if (!text) return "कृपया रिमाइंडर का विवरण लिखें।";
-          addReminder(text);
-          return `रिमाइंडर जुड़ गया: "${text}"`;
-        }
-      },
-      {
-        match: (q) => q.includes("ड्राफ्ट"),
-        run: (raw) => {
-          const lower = raw.toLowerCase();
-          if (lower.includes("email") || lower.includes("ईमेल")) draftChannelEl.value = "Email";
-          else if (lower.includes("instagram") || lower.includes("facebook") || lower.includes("पोस्ट")) draftChannelEl.value = "Social Post";
-          else draftChannelEl.value = "WhatsApp";
+    function promptReminder() {
+      const val = prompt("Enter a reminder:");
+      if (val && val.trim()) {
+        addNoteItem("Reminder: " + val.trim());
+        addMessage(`Added reminder: "${val.trim()}"`, "bot", true);
+      }
+    }
 
-          const parts = raw.split(":");
-          const body = parts.length > 1 ? parts.slice(1).join(":").trim() : raw.replace(/ड्राफ्ट.*/i, "").trim();
-          draftTextEl.value = body || "नमस्ते, यह एक ड्राफ्ट मैसेज है।";
-          return `${draftChannelEl.value} के लिए ड्राफ्ट तैयार है। भेजने के लिए "अनुमति लेकर भेजें" दबाएं।`;
-        }
-      },
-      {
-        match: (q) => q.includes("शब्द गिनो") || q.includes("गिनती:"),
-        run: (raw) => {
-          const text = raw.replace(/^(शब्द गिनो:|शब्द गिनो|गिनती:)/i, "").trim();
-          const words = text ? text.trim
+    function promptMath() {
+      const val = prompt("Enter a calculation (e.g. 45*12 or 100+250):");
+      if (val && val.trim()) {
+        runCommand(val.trim());
+      }
+    }
+
+    function promptWhatsApp() {
+      const msg = prompt("Enter your WhatsApp message:");
+      if (msg && msg.trim()) {
+        const url = "https://wa.me/?text=" + encodeURIComponent(msg.trim());
+        addMessage(`WhatsApp draft ready:\n"${msg.trim()}"\n\nOpen link:\n${url}`, "bot", false);
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+    }
+
+    function toggleSpeak() {
+      speakEnabled = !speakEnabled;
+      voiceBadge.textContent = speakEnabled ? "Voice: On" : "Voice: Off";
+      muteBtn.textContent = speakEnabled ? "Read Aloud: On" : "Read Aloud: Off";
+      if (speakEnabled) {
+        addMessage("Read aloud is now enabled.", "bot", true);
+      }
+    }
+
+    function startVoiceInput() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        addMessage("Voice input is not supported in this browser. Please type your command.", "bot", false);
+        return;
+      }
+
+      const rec = new SpeechRecognition();
+      rec.lang = "en-US";
+      rec.interimResults = false;
+      addMessage("Listening... Please speak.", "bot", false);
+
+      rec.onresult = (event) => {
+        const spoken = event.results[0][0].transcript;
+        commandInput.value = spoken;
+        runCommand(spoken);
+      };
+
+      rec.onerror = () => {
+        addMessage("Could not hear clearly or microphone permission was denied.", "bot", false);
+      };
+
+      rec.start();
+    }
+
+    function runCommand(rawText) {
+      const text = (rawText || "").trim();
+      if (!text) return;
+
+      addMessage(text, "user", false);
+      const lower = text.toLowerCase();
+
+      if (lower.includes("time") || lower.includes("समय")) {
+        const now = new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        addMessage(`Current time: ${now}`, "bot", true);
+        return;
+      }
+
+      if (lower.includes("date") || lower.includes("today") || lower.includes("तारीख")) {
+        const today = new Date().toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+        addMessage(`Today's date: ${today}`, "bot", true);
+        return;
+      }
+
+      if (lower.includes("timer") || lower.includes("टाइमर")) {
+        startTimer(10);
+        return;
+      }
+
+      if (lower.startsWith("note ") || lower.startsWith("नोट ")) {
+        const noteText = text.replace(/^(note|नोट)\s+/i, "");
+        addNoteItem("Note: " + noteText);
+        addMessage(`Saved note: "${noteText}"`, "bot", true);
+        return;
+      }
+
+      if (lower.startsWith("reminder ") || lower.startsWith("रिमाइंडर ")) {
+        const remText = text.replace(/^(reminder|रिमाइंडर)\s+/i, "");
+        addNoteItem("Reminder: " + remText);
+        addMessage(`Added reminder: "${remText}"`, "bot", true);
+        return;
+      }
+
+      const mathRes = evaluateMathExpression(text);
+      if (mathRes) {
+        addMessage(`Result: ${mathRes}`, "bot", true);
+        return;
+      }
+
+      if (lower.includes("hello") || lower.includes("hi") || lower.includes("hii") || lower.includes("hey") || lower.includes("नमस्ते")) {
+        addMessage("Hello! I am J.A.R.V.I.S. Ask for time, date, a 10s timer, notes, reminders, or math.", "bot", true);
+        return;
+      }
+
+      addMessage(`Received: "${text}"\n\nTry commands like "time", "date", "10s timer", "note ...", "reminder ...", or a math expression.`, "bot", true);
+    }
+
+    function handleFormSubmit(event) {
+      event.preventDefault();
+      const val = commandInput.value;
+      commandInput.value = "";
+      runCommand(val);
+    }
+
+    if ("Notification" in window && Notification.permission === "default") {
+      Notification.requestPermission().catch(() => {});
+    }
+
+    renderNotes();
+    addMessage("Hello! J.A.R.V.I.S. is ready. Use the buttons below or type a command.", "bot", false);
+  </script>
+</body>
+</html>
